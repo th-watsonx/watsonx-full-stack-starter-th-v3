@@ -1,0 +1,6 @@
+channels:
+  - empty
+  - nodefaults
+dependencies:
+- pip:
+  - sentence-transformers==3.0.0
