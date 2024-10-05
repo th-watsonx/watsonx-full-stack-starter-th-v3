@@ -126,10 +126,10 @@ def get_leave_days():
         earned_leave_left = 15
         
         return {
-            'casual_leave_taken': f'{casual_leave_taken} days taken',
-            'casual_leave_left': f'{casual_leave_left} days left',
-            'earned_leave_taken': f'{earned_leave_taken} days taken',
-            'earned_leave_left': f'{earned_leave_left} days left'
+            'จำนวนพักร้อนที่ใช้ไป': f'{casual_leave_taken}',
+            'จำนวนพักร้อนที่เหลือ': f'{casual_leave_left}',
+            'จำนวนที่ลากิจไปแล้ว': f'{earned_leave_taken}',
+            'จำนวนลากิจที่เหลือ': f'{earned_leave_left}'
         }
 
     except Exception as e:

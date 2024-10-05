@@ -34,13 +34,13 @@ jobs:
             echo "Updating application..."
             ibmcloud ce application update --name $app_name --cpu 4 --memory 8G --es 8G --min-scale 1 --env-from-secret fullstack-watsonx-credential -v public \
             --image docker.io/u1800085/ibm-student-image:${app_name}-latest \
-            --port 8501 \
+            --port 8001 \
             --registry-secret watsonx-fullstack-dockerhub-secret
           else
             echo "Application does not exist, creating..."
             ibmcloud ce application create --name $app_name --cpu 4 --memory 8G --es 8G --min-scale 1 --env-from-secret fullstack-watsonx-credential -v public \
             --image docker.io/u1800085/ibm-student-image:${app_name}-latest \
-            --port 8501 \
+            --port 8001 \
             --registry-secret watsonx-fullstack-dockerhub-secret
           fi
 branches:
