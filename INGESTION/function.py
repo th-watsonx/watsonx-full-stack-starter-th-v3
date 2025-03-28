@@ -5,28 +5,21 @@ from elasticsearch import Elasticsearch, helpers
 import os
 from elasticsearch import Elasticsearch, helpers
 import ssl
+import requests
 
 # Load environment variables
 load_dotenv()
 es_endpoint = os.environ["es_endpoint"]
-es_cert_path = os.environ["es_cert_path"]
-emb_ibm_cloud_url=os.environ["emb_ibm_cloud_url"]
-emb_api_key = os.environ["emb_api_key"]
-emb_space_id = os.environ["emb_space_id"]
-deployment_id = os.environ["deployment_id"]
+es_username = os.environ["es_username"]
+es_password = os.environ["es_password"]
+base_embedding_url = os.environ["BASE_EMBEDDER_URL"]
 
-emb_creds = {
-    "url": emb_ibm_cloud_url,
-    "apikey": emb_api_key 
-}
 
-client = APIClient(credentials=emb_creds, space_id=emb_space_id)
-
-context = ssl.create_default_context(cafile=es_cert_path)
-
-# Connect to the Elasticsearch server
-es = Elasticsearch([es_endpoint], ssl_context=context)
-
+es = Elasticsearch(
+    [es_endpoint],
+    http_auth=(es_username, es_password),
+    verify_certs=False
+)
 
 def creating_index_body(index_name, dimension=768):
     # Create index with mapping for embeddings
@@ -74,18 +67,30 @@ def creating_index_body(index_name, dimension=768):
         print(f"Index '{index_name}' deleted successfully.")
     es.indices.create(index=index_name, body=create_index_body)
 
+# THIS IS FOR WML SCORING
+# def scoring_embedder(sentence):
+#     payload = {
+#         'input_data': [
+#             {
+#                 'values': [
+#                     [sentence]
+#                 ]
+#             }
+#         ]
+#     }
+
+#     return client.deployments.score(deployment_id, payload)["predictions"][0]["values"][0][1]
+
+# THIS IS FOR CODE ENGINE SCORING
 def scoring_embedder(sentence):
     payload = {
-        'input_data': [
-            {
-                'values': [
-                    [sentence]
-                ]
-            }
-        ]
+        "sentence": [sentence]
     }
+    response = requests.post(base_embedding_url, json=payload)
+    response_json = response.json()
+    # print(response_json)
+    return response_json["predictions"][0]["values"][0][1]
 
-    return client.deployments.score(deployment_id, payload)["predictions"][0]["values"][0][1]
 
 def ingestion_data_to_elastic(index_name, dataframe):
     # Index the documents with semantic embeddings and raw text

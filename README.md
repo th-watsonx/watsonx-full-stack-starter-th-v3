@@ -13,7 +13,6 @@ and get the credentials for embedder `emb_ibm_cloud_url`, `emb_api_key`, `emb_sp
 
 **Elasticsearch/watsonx discovery setup**
 Get the watsonx discovery instance provisioned noting down the `es_endpoint`
-and `es_cert_path` by going through the following code.
 <br>
 CODE: https://github.com/edsml-kl121/get-started-with-watsonx-discovery
 <br>
@@ -47,13 +46,13 @@ Do `python app.py` (Be sure to add your `cert.pem` into this BE folder)
 
 test it is working with
 ```
-curl -X POST http://127.0.0.1:8001/generation_stream -H "Content-Type: application/json" -d '{"input": "Give me the leave days"}'
+curl -X POST http://127.0.0.1:8080/generation_stream -H "Content-Type: application/json" -d '{"question": "Give me the leave days", "relevant_documents": "there are 12 leave days for Thailand"}'
 
-curl -X POST http://127.0.0.1:8001/finding_documents -H "Content-Type: application/json" -d '{"user_query": "Give me the leave days"}'
+curl -X POST http://127.0.0.1:8080/finding_documents -H "Content-Type: application/json" -d '{"user_query": "Give me the leave days"}'
 
-curl -X POST http://127.0.0.1:8001/get_upcoming_holidays -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year"}'
+curl -X POST http://127.0.0.1:8080/get_upcoming_holidays -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year"}'
 
-curl -X POST http://127.0.0.1:8001/get_leave_days -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year"}'
+curl -X POST http://127.0.0.1:8080/get_leave_days -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year"}'
 ```
 
 Please install podman/docker and push your image to dockerhub/ibm container registry
@@ -72,13 +71,13 @@ podman run -p 8001:8001 watsonx-full-stack-v2
 Get the new URL from IBM Code Engine and test it (Example below but modify with your updated url/endpoint)
 
 ```
-curl -X POST https://watsonx-full-stack-be.1mmgz6c12cbq.us-south.codeengine.appdomain.cloud/generation_stream -H "Content-Type: application/json" -d '{"input": "Give me the total revenue for the year?"}'
+curl -X POST https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud/generation_stream -H "Content-Type: application/json" -d '{"question": "Give me the leave days", "relevant_documents": "there are 12 leave days for Thailand"}'
 
-curl -X POST https://watsonx-full-stack-be.1mmgz6c12cbq.us-south.codeengine.appdomain.cloud/finding_documents -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year?"}'
+curl -X POST https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud/finding_documents -H "Content-Type: application/json" -d '{"user_query": "Give me the total revenue for the year?"}'
 
-curl -X POST https://watsonx-full-stack-be.1mmgz6c12cbq.us-south.codeengine.appdomain.cloud/get_upcoming_holidays -H "Content-Type: application/json" -d '{"user_query": "How many employees joined this year?"}'
+curl -X POST https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud/get_upcoming_holidays -H "Content-Type: application/json" -d '{"user_query": "How many employees joined this year?"}'
 
-curl -X POST https://watsonx-full-stack-be.1mmgz6c12cbq.us-south.codeengine.appdomain.cloud/get_leave_days -H "Content-Type: application/json" -d '{"user_query": "How many employees joined this year?"}'
+curl -X POST https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud/get_leave_days -H "Content-Type: application/json" -d '{"user_query": "How many employees joined this year?"}'
 
 ```
 
@@ -104,3 +103,9 @@ watsonx discovery 3 X (2 CPU, 4GB RAM)
 
 ## UI after provisioning
 ![alt text](IMAGES/image-1.png)
+
+## Integration with watsonx Orchestrate
+Steps:
+1. Add wxassistant to watsonx orchestrate through AI Configuration tab.
+2. Ensure you publish the assistant to **live** and all the extensions to **live** accordingly
+![alt text](image-1.png)

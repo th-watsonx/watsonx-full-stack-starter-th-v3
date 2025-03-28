@@ -1,0 +1,7 @@
+fastapi>=0.103.1
+uvicorn>=0.23.2
+sentence-transformers==3.0.0
+pydantic>=2.3.0
+# For production, consider adding these:
+# uvloop>=0.17.0
+# httptools>=0.6.0

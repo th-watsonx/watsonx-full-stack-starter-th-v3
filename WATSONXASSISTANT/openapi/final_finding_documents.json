@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Get watsonx AI response and relevant documents",
+    "description": "API for retrieving relevant documents based on a user query using semantic search.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud",
+      "description": "Production deployment"
+    }
+  ],
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "paths": {
+    "/finding_documents": {
+      "post": {
+        "summary": "Return relevant HR documents",
+        "description": "Accepts a query and returns a list of documents.",
+        "operationId": "findDocuments",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindDocumentsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response with relevant documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindDocumentsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - Invalid or missing input"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid credentials"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "schemas": {
+      "FindDocumentsRequest": {
+        "type": "object",
+        "properties": {
+          "user_query": {
+            "type": "string",
+            "description": "User's natural language question"
+          }
+        },
+        "required": ["user_query"]
+      },
+      "FindDocumentsResponse": {
+        "type": "object",
+        "properties": {
+          "relevant_docs": {
+            "type": "string",
+            "description": "Relevant Documents"
+          }
+        },
+        "required": ["relevant_docs"]
+      }
+    }
+  }
+}

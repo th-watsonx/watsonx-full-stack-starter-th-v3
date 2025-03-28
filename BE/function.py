@@ -5,24 +5,16 @@ from ibm_watsonx_ai.foundation_models import Model
 from datetime import datetime
 import ssl
 import os
-
+import requests
 # Load environment variables
 load_dotenv()
 es_endpoint = os.environ["es_endpoint"]
-es_cert_path = os.environ["es_cert_path"]
-emb_ibm_cloud_url=os.environ["emb_ibm_cloud_url"]
-emb_api_key = os.environ["emb_api_key"]
-emb_space_id = os.environ["emb_space_id"]
-deployment_id = os.environ["deployment_id"]
 api_key = os.environ["WATSONX_APIKEY"]
 project_id = os.environ["WATSONX_PROJECT_ID"]
 ibm_cloud_url = os.environ["IBM_CLOUD_URL"]
-
-
-emb_creds = {
-    "url": emb_ibm_cloud_url,
-    "apikey": emb_api_key 
-}
+es_username = os.environ["es_username"]
+es_password = os.environ["es_password"]
+base_embedding_url = os.environ["BASE_EMBEDDER_URL"]
 
 creds = {
         "url": ibm_cloud_url,
@@ -43,25 +35,69 @@ def connect_watsonx_llm(model_id_llm):
     project_id=project_id)
     return model
 
-client = APIClient(credentials=emb_creds, space_id=emb_space_id)
-# Connect to the Elasticsearch server
+es = Elasticsearch(
+    [es_endpoint],
+    http_auth=(es_username, es_password),
+    verify_certs=False
+)
+# def scoring_embedder(sentence):
+#     payload = {
+#         'input_data': [
+#             {
+#                 'values': [
+#                     [sentence]
+#                 ]
+#             }
+#         ]
+#     }
 
-context = ssl.create_default_context(cafile=es_cert_path)
-es = Elasticsearch([es_endpoint], ssl_context=context)
+#     return client.deployments.score(deployment_id, payload)["predictions"][0]["values"][0][1]
 def scoring_embedder(sentence):
     payload = {
-        'input_data': [
-            {
-                'values': [
-                    [sentence]
-                ]
-            }
-        ]
+        "sentence": [sentence]
     }
+    response = requests.post(base_embedding_url, json=payload)
+    response_json = response.json()
+    # print(response_json)
+    return response_json["predictions"][0]["values"][0][1]
 
-    return client.deployments.score(deployment_id, payload)["predictions"][0]["values"][0][1]
+# def semantic_search(search_term, top_k = 3, index_name="hr-policy-index"):
+#     """
+#     Perform a semantic search on the specified Elasticsearch index using the given search term.
 
+#     Args:
+#     search_term (str): The search term for the semantic search.
+#     top_k (int, optional) : The number of document want to retrieve from the elastic database
+#     index_name (str, optional): The name of the Elasticsearch index to search. Default is "hr-policy-index".
+#     Returns:
+#     dict: A dictionary with different relevant sources
 
+#     Example usage:
+#     >>> results = semantic_search('leave policy')
+#     >>> print(results)
+
+#     Note:
+#     Ensure the Elasticsearch index is configured for vector searches and the `scoring_embedder` function is available.
+#     """
+#     print("\nSemantic search\n")
+#     # Semantic search
+#     semantic_query = {
+#         "field": "vector_en",
+#         "query_vector": scoring_embedder(search_term),
+#         "k": top_k,
+#         "num_candidates": 20
+#     }
+
+#     results = {}
+#     i = 1
+#     semantic_resp_en = es.search(index=index_name, knn=semantic_query)
+#     for hit in semantic_resp_en['hits']['hits']:
+#         # print(hit['_score'])
+#         # print(hit['_source']['content'])
+#         results[f"doc{i}"] = hit['_source']['content']
+#         i+=1
+#         # results.append(hit['_source']['content'])
+#     return results
 def semantic_search(search_term, top_k = 3, index_name="hr-policy-index"):
     """
     Perform a semantic search on the specified Elasticsearch index using the given search term.
@@ -89,16 +125,25 @@ def semantic_search(search_term, top_k = 3, index_name="hr-policy-index"):
         "num_candidates": 20
     }
 
-    results = {}
+    results = []
     i = 1
     semantic_resp_en = es.search(index=index_name, knn=semantic_query)
+
     for hit in semantic_resp_en['hits']['hits']:
-        # print(hit['_score'])
-        # print(hit['_source']['content'])
-        results[f"doc{i}"] = hit['_source']['content']
-        i+=1
-        # results.append(hit['_source']['content'])
-    return results
+        results.append({
+            "doc_id": f"doc{i}",
+            "content": hit['_source']['content']
+        })
+        i += 1
+
+    # Generate plain text output
+    output = ""
+    for result in results:
+        output += f"Document ID: {result['doc_id']}\n"
+        output += f"Content:\n{result['content']}\n"
+        output += "-" * 40 + "\n"
+
+    return output
 
 def send_to_watsonxai(model,
                     prompts

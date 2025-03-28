@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://watsonx-full-stack-be.1mmgz6c12cbq.us-south.codeengine.appdomain.cloud",
+      "url": "https://be-watsonx-full-stack.1tirquafhxvz.us-south.codeengine.appdomain.cloud",
       "description": "IP address and port without encryption/authentication",
       "variables": {
         "local_url": {
@@ -29,9 +29,13 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "input": {
+                  "question": {
                     "type": "string",
-                    "description": "Get generative AI response and relevant documents"
+                    "description": "user's query"
+                  },
+                  "relevant_documents": {
+                    "type": "string",
+                    "description": "relevant document being passed in."
                   }
                 }
               }
